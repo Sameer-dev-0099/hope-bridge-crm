@@ -11,5 +11,5 @@ Laravel-based CRM database and backend foundation for **Hope Bridge Foundation**
 ## Local Setup Instructions
 1. Clone the repository and enter the project directory:
    ```bash
-   git clone <your-repo-url> hope-bridge-crm
+   git clone <https://github.com/Sameer-dev-0099/hope-bridge-crm> hope-bridge-crm
    cd hope-bridge-crm
