@@ -6,12 +6,20 @@ use App\Models\Contact;
 use App\Models\Note;
 use App\Models\PipelineStage;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            DemoUserSeeder::class,
+        ]);
+
+        $fundraisers = User::where('role', 'fundraiser')->orderBy('id')->get();
+        $fundraiserIds = $fundraisers->pluck('id')->all();
+
         $stages = [
             ['name' => 'New Inquiry', 'slug' => 'new-inquiry', 'sort_order' => 1, 'is_converted' => false],
             ['name' => 'Contacted', 'slug' => 'contacted', 'sort_order' => 2, 'is_converted' => false],
@@ -24,10 +32,18 @@ class DatabaseSeeder extends Seeder
             PipelineStage::updateOrCreate(['slug' => $stage['slug']], $stage);
         }
 
-        // 65 Contacts, 165 Notes, aur 130 Tasks generate karna
+        // 65 Contacts, notes, aur 130 tasks generate karna + fundraisers ko assign karna
         $contacts = Contact::factory()->count(65)->create();
 
-        foreach ($contacts as $contact) {
+        foreach ($contacts as $index => $contact) {
+            $ownerId = !empty($fundraiserIds)
+                ? $fundraiserIds[$index % count($fundraiserIds)]
+                : null;
+
+            $contact->update([
+                'user_id' => $ownerId,
+            ]);
+
             Note::factory()->count(rand(2, 4))->create([
                 'contact_id' => $contact->id,
             ]);

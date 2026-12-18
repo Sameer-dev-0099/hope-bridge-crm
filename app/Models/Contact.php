@@ -13,6 +13,7 @@ class Contact extends Model
 
     protected $fillable = [
         'pipeline_stage_id',
+        'user_id',
         'contact_type',
         'full_name',
         'organization_name',
@@ -24,6 +25,11 @@ class Contact extends Model
     public function pipelineStage(): BelongsTo
     {
         return $this->belongsTo(PipelineStage::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function notes(): HasMany
