@@ -1,13 +1,14 @@
 # Hope Bridge Foundation — Donor & Family Follow-Up CRM
 
-Laravel-based CRM application for **Hope Bridge Foundation** to manage pipeline stages, contacts (`donor_family`, `volunteer`, `school_partner`), follow-up notes, and tasks with role-based access control (RBAC).
+Laravel-based CRM application for **Hope Bridge Foundation** to manage pipeline stages, contacts (`donor_family`, `volunteer`, `school_partner`), follow-up notes, automated tasks, and daily digest notifications with role-based access control (RBAC).
 
 ## Database Schema & Relationships
 - **`users`**: Stores authenticated staff accounts with a `role` column (`admin` or `fundraiser`).
 - **`pipeline_stages`**: Tracks workflow stages (`name`, `slug`, `sort_order`, `is_converted`). Has many `contacts` and `tasks`.
 - **`contacts`**: Stores donor families, volunteers, and school partners (`user_id` FK owner, `pipeline_stage_id` FK, `contact_type`, `full_name`, `organization_name`, `email`, `phone`, `city`). Belongs to `user` and `pipeline_stage`, has many `notes` and `tasks`.
 - **`notes`**: Stores interaction and follow-up notes (`contact_id` FK, `body`). Belongs to `contact`.
-- **`tasks`**: Tracks follow-up tasks (`contact_id` FK, `pipeline_stage_id` FK, `title`, `due_date`, `status`). Belongs to `contact` and `pipeline_stage`.
+- **`tasks`**: Tracks follow-up tasks (`contact_id` FK, `pipeline_stage_id` FK, `user_id` FK owner, `title`, `due_date`, `status`, `completed_at`). Belongs to `contact`, `pipeline_stage`, and `owner` (`User`). Includes overdue detection (`is_overdue`).
+- **`activity_logs`**: Audits system events such as queued daily task digests (`user_id` FK, `event`, `meta` JSON). Belongs to `user`.
 
 ## Demo Accounts & Roles (RBAC)
 Running `php artisan migrate:fresh --seed` creates the following demo accounts via `DemoUserSeeder` (password for all accounts: `Password123!`):
@@ -18,13 +19,14 @@ Running `php artisan migrate:fresh --seed` creates the following demo accounts v
 | **Fundraiser** | `fundraiser1@hopebridge.org` | `Password123!` | Can view all contacts and add notes, create new contacts, and **only edit/update/delete contacts they own** (`user_id`). |
 | **Fundraiser** | `fundraiser2@hopebridge.org` | `Password123!` | Same as Fundraiser 1 — blocked (`403 Forbidden`) from editing, updating, or deleting another fundraiser's contacts. |
 
-## Authorization & Feature Tests
-- **Policy Enforcement**: `routes/web.php` applies the `auth` middleware, while contact ownership authorization is enforced inside `app/Http/Controllers/ContactController.php` using `app/Policies/ContactPolicy.php`. If a fundraiser attempts to edit, update, or delete another fundraiser's contact, the app returns **`403 Forbidden`**.
-- **Automated Tests**: Feature tests in `tests/Feature/ContactManagementTest.php` cover:
-  - Fundraiser blocked (`403 Forbidden`) from editing/updating another fundraiser's contact
-  - Owner and Admin allowed to update contacts
-  - Search and filtering (`search`, `contact_type`, `pipeline_stage_id`)
-  - Validation rules and adding notes to contacts
-- Run the full test suite (29 tests, 83 assertions):
-  ```bash
-  php artisan test
+## Follow-Up Tasks & Daily Digest Scheduler
+- **Task CRUD on Contact Page**: Create, reassign owner, mark done/reopen, and delete follow-up tasks directly from `contacts/{contact}` with **overdue highlighting**.
+- **Zero-N+1 Digest Command**: `tasks:send-daily-digest` runs **one eager-loaded query** (`with(['contact', 'owner'])`), groups due/overdue pending tasks by owner, and dispatches `SendDailyTaskDigestJob`.
+- **Safe Local Mail Driver**: Uses `MAIL_MAILER=log` (or a sandbox like Mailtrap). **No real donor, family, or external email addresses are contacted.**
+- **Queue Driver**: Uses database queues (`QUEUE_CONNECTION=database`).
+- **Activity Logging**: Every queued digest records an entry in `activity_logs` (`daily_digest_queued`).
+
+### Running the Scheduler & Queue Locally
+1. Start the scheduler loop (configured in `routes/console.php` to run daily at `08:00`):
+   ```bash
+   php artisan schedule:work

@@ -6,6 +6,7 @@ use App\Http\Requests\StoreContactRequest;
 use App\Http\Requests\UpdateContactRequest;
 use App\Models\Contact;
 use App\Models\PipelineStage;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -65,9 +66,12 @@ class ContactController extends Controller
             'pipelineStage',
             'user',
             'notes' => fn ($query) => $query->latest(),
+            'tasks' => fn ($query) => $query->with('owner')->orderByRaw("status = 'done'")->orderBy('due_date'),
         ]);
 
-        return view('contacts.show', compact('contact'));
+        $users = User::orderBy('name')->get();
+
+        return view('contacts.show', compact('contact', 'users'));
     }
 
     public function edit(Contact $contact): View
