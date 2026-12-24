@@ -8,7 +8,7 @@ Laravel-based CRM application for **Hope Bridge Foundation** to manage pipeline 
 - **`contacts`**: Stores donor families, volunteers, and school partners (`user_id` FK owner, `pipeline_stage_id` FK, `contact_type`, `full_name`, `organization_name`, `email`, `phone`, `city`). Belongs to `user` and `pipeline_stage`, has many `notes` and `tasks`.
 - **`notes`**: Stores interaction and follow-up notes (`contact_id` FK, `body`). Belongs to `contact`.
 - **`tasks`**: Tracks follow-up tasks (`contact_id` FK, `pipeline_stage_id` FK, `user_id` FK owner, `title`, `due_date`, `status`, `completed_at`). Belongs to `contact`, `pipeline_stage`, and `owner` (`User`). Includes overdue detection (`is_overdue`).
-- **`activity_logs`**: Audits system events such as queued daily task digests (`user_id` FK, `event`, `meta` JSON). Belongs to `user`.
+- **`activity_logs`**: Audits system events such as queued daily task digests and pipeline stage changes (`user_id` FK, `event`, `meta` JSON). Belongs to `user`.
 
 ## Demo Accounts & Roles (RBAC)
 Running `php artisan migrate:fresh --seed` creates the following demo accounts via `DemoUserSeeder` (password for all accounts: `Password123!`):
@@ -30,3 +30,12 @@ Running `php artisan migrate:fresh --seed` creates the following demo accounts v
 1. Start the scheduler loop (configured in `routes/console.php` to run daily at `08:00`):
    ```bash
    php artisan schedule:work
+   ```
+
+## Task 4: Pipeline Board, Activity Auditing & Query Optimization
+- **Kanban Board & Move API**: Dark-mode SortableJS board at `GET /board` with `PATCH /contacts/{contact}/move` protected by `ContactPolicy` (`AuthorizesRequests`).
+- **Automatic Auditing**: `ContactObserver` logs `stage_changed` entries in `activity_logs` whenever `pipeline_stage_id` changes.
+- **Feature Tests**: `PipelineBoardTest` verifies board rendering, `403 Forbidden` on unauthorized moves, and activity log creation.
+- **Query Optimization (Laravel Debugbar)**:
+  - Before eager loading (`PipelineStage::orderBy('sort_order')->with('contacts')->get()`): `<BEFORE_COUNT>` queries
+  - After eager loading (`contacts` with `user` and `pipelineStage`): `<AFTER_COUNT>` queries
