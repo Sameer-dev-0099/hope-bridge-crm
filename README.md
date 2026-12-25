@@ -37,5 +37,5 @@ Running `php artisan migrate:fresh --seed` creates the following demo accounts v
 - **Automatic Auditing**: `ContactObserver` logs `stage_changed` entries in `activity_logs` whenever `pipeline_stage_id` changes.
 - **Feature Tests**: `PipelineBoardTest` verifies board rendering, `403 Forbidden` on unauthorized moves, and activity log creation.
 - **Query Optimization (Laravel Debugbar)**:
-  - Before eager loading (`PipelineStage::orderBy('sort_order')->with('contacts')->get()`): `<BEFORE_COUNT>` queries
-  - After eager loading (`contacts` with `user` and `pipelineStage`): `<AFTER_COUNT>` queries
+  - Before eager loading: Not recorded prior to refactor (N+1 risk on per-contact `user` and `pipelineStage` lookups)
+  - After eager loading (`contacts` with `user` and `pipelineStage`): **7 statements** total in Debugbar (**4** board queries in `PipelineBoardController`, `24.85ms`, zero N+1)
