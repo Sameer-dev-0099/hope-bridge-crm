@@ -1,134 +1,216 @@
-<x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Contacts') }}
-            </h2>
-            <a href="{{ route('contacts.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:outline-none">
-                + Add Contact
-            </a>
-        </div>
-    </x-slot>
+@extends('layouts.app')
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <!-- Search & Filter Bar -->
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <form method="GET" action="{{ route('contacts.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
-                        <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
-                        <input type="text"
-                               id="search"
-                               name="search"
-                               value="{{ request('search') }}"
-                               placeholder="Name, email, org, city..."
-                               class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                    </div>
+@section('title', 'Contacts')
 
-                    <div>
-                        <label for="contact_type" class="block text-sm font-medium text-gray-700 mb-1">Contact Type</label>
-                        <select id="contact_type"
-                                name="contact_type"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                            <option value="">All Types</option>
-                            <option value="donor_family" @selected(request('contact_type') === 'donor_family')>Donor Family</option>
-                            <option value="volunteer" @selected(request('contact_type') === 'volunteer')>Volunteer</option>
-                            <option value="school_partner" @selected(request('contact_type') === 'school_partner')>School Partner</option>
-                        </select>
-                    </div>
+@section('content')
+<style>
+    .hb-contacts-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
 
-                    <div>
-                        <label for="pipeline_stage_id" class="block text-sm font-medium text-gray-700 mb-1">Pipeline Stage</label>
-                        <select id="pipeline_stage_id"
-                                name="pipeline_stage_id"
-                                class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
-                            <option value="">All Stages</option>
-                            @foreach ($stages as $stage)
-                                <option value="{{ $stage->id }}" @selected((string) request('pipeline_stage_id') === (string) $stage->id)>
-                                    {{ $stage->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+    .hb-filter-form {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        align-items: end;
+    }
 
-                    <div class="flex items-end gap-2">
-                        <button type="submit"
-                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                            Filter
-                        </button>
-                        <a href="{{ route('contacts.index') }}"
-                           class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-50">
-                            Reset
-                        </a>
-                    </div>
-                </form>
-            </div>
+    .hb-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
 
-            <!-- Contacts Table -->
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stage</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Owner</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Organization / City</th>
-                                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200 text-sm">
-                            @forelse ($contacts as $contact)
-                                <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">
-                                        <a href="{{ route('contacts.show', $contact) }}" class="text-indigo-600 hover:underline">
-                                            {{ $contact->full_name }}
-                                        </a>
-                                        @if ($contact->email)
-                                            <div class="text-xs text-gray-500">{{ $contact->email }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-gray-700">
-                                        {{ str_replace('_', ' ', ucfirst($contact->contact_type)) }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                                            {{ $contact->pipelineStage?->name ?? 'Unassigned' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-gray-600">
-                                        {{ $contact->user?->name ?? 'Unassigned' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-gray-600">
-                                        <div>{{ $contact->organization_name ?: '—' }}</div>
-                                        <div class="text-xs text-gray-400">{{ $contact->city ?: '—' }}</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-right font-medium space-x-3">
-                                        <a href="{{ route('contacts.show', $contact) }}" class="text-gray-700 hover:text-gray-900">View</a>
-                                        @can('update', $contact)
-                                            <a href="{{ route('contacts.edit', $contact) }}" class="text-indigo-600 hover:text-indigo-900">Edit</a>
-                                        @endcan
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">
-                                        No contacts found matching your filters.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+    .hb-filter-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
 
-                @if ($contacts->hasPages())
-                    <div class="px-6 py-4 border-t border-gray-200">
-                        {{ $contacts->links() }}
-                    </div>
-                @endif
-            </div>
-        </div>
+    .hb-btn-primary {
+        background-color: var(--accent-mint);
+        color: var(--accent-text-on-mint);
+        border: none;
+        font-weight: 700;
+    }
+
+    .hb-btn-dark {
+        background-color: var(--accent-forest);
+        color: #ffffff;
+        border: none;
+    }
+
+    .hb-badge-stage {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        white-space: nowrap;
+    }
+
+    .hb-link {
+        color: var(--text-main);
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .hb-link:hover {
+        text-decoration: underline;
+    }
+
+    .hb-subtext {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .hb-row-actions {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .hb-pagination {
+        padding: 14px 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .hb-table-card {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+        .hb-filter-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="hb-contacts-head">
+    <div>
+        <h2 style="margin:0;font-size:18px;">Contacts</h2>
+        <div class="hb-subtext">Donors, volunteers, aur school partners ki directory.</div>
     </div>
-</x-app-layout>
+    <a href="{{ route('contacts.create') }}" class="hb-btn hb-btn-primary">
+        + Add Contact
+    </a>
+</div>
+
+<div class="hb-card" style="margin-bottom:16px;">
+    <form method="GET" action="{{ route('contacts.index') }}" class="hb-filter-form">
+        <div>
+            <label for="search" class="hb-label">Search</label>
+            <input
+                type="text"
+                id="search"
+                name="search"
+                value="{{ request('search') }}"
+                placeholder="Name, email, org, city..."
+                class="hb-input"
+            >
+        </div>
+
+        <div>
+            <label for="contact_type" class="hb-label">Contact Type</label>
+            <select id="contact_type" name="contact_type" class="hb-select">
+                <option value="">All Types</option>
+                <option value="donor_family" @selected(request('contact_type') === 'donor_family')>Donor Family</option>
+                <option value="volunteer" @selected(request('contact_type') === 'volunteer')>Volunteer</option>
+                <option value="school_partner" @selected(request('contact_type') === 'school_partner')>School Partner</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="pipeline_stage_id" class="hb-label">Pipeline Stage</label>
+            <select id="pipeline_stage_id" name="pipeline_stage_id" class="hb-select">
+                <option value="">All Stages</option>
+                @foreach ($stages as $stage)
+                    <option value="{{ $stage->id }}" @selected((string) request('pipeline_stage_id') === (string) $stage->id)>
+                        {{ $stage->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="hb-filter-actions">
+            <button type="submit" class="hb-btn hb-btn-dark">Filter</button>
+            <a href="{{ route('contacts.index') }}" class="hb-btn">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="hb-card hb-table-card">
+    <div class="hb-table-wrap">
+        <table class="hb-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Stage</th>
+                    <th>Owner</th>
+                    <th>Organization / City</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($contacts as $contact)
+                    <tr>
+                        <td>
+                            <a href="{{ route('contacts.show', $contact) }}" class="hb-link">
+                                {{ $contact->full_name }}
+                            </a>
+                            @if ($contact->email)
+                                <div class="hb-subtext">{{ $contact->email }}</div>
+                            @endif
+                        </td>
+                        <td>{{ str_replace('_', ' ', ucfirst($contact->contact_type)) }}</td>
+                        <td>
+                            <span class="hb-badge-stage">
+                                {{ $contact->pipelineStage?->name ?? 'Unassigned' }}
+                            </span>
+                        </td>
+                        <td>{{ $contact->user?->name ?? 'Unassigned' }}</td>
+                        <td>
+                            <div>{{ $contact->organization_name ?: '—' }}</div>
+                            <div class="hb-subtext">{{ $contact->city ?: '—' }}</div>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="hb-row-actions">
+                                <a href="{{ route('contacts.show', $contact) }}" class="hb-btn">View</a>
+                                @can('update', $contact)
+                                    <a href="{{ route('contacts.edit', $contact) }}" class="hb-btn">Edit</a>
+                                @endcan
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">
+                            No contacts found matching your filters.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if ($contacts->hasPages())
+        <div class="hb-pagination">
+            {{ $contacts->links() }}
+        </div>
+    @endif
+</div>
+@endsection
