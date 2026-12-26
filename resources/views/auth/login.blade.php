@@ -119,10 +119,10 @@
 
 <div class="hb-auth-wrap">
     <div class="hb-auth-brand">
-        <img src="{{ asset('images/hope-bridge-logo.png') }}" alt="Hope Bridge Logo" class="hb-auth-logo">
+        <img src="{{ asset('images/hope-bridge-logo.webp') }}" alt="Hope Bridge Logo" class="hb-auth-logo">
         <div>
             <h1 class="hb-auth-title">Hope Bridge</h1>
-            <p class="hb-auth-sub">Donor &amp; Family CRM</p>
+            <p class="hb-auth-sub">Donor & Family CRM</p>
         </div>
     </div>
 
