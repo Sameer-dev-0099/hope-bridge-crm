@@ -20,7 +20,7 @@
     <div>
         <div style="font-size:12px;opacity:.8;">Hope Bridge Foundation CRM</div>
         <h2 style="margin:4px 0 6px;font-size:22px;">Assalam-o-Alaikum, {{ auth()->user()->name }}</h2>
-        <div style="font-size:14px;opacity:.9;">Donors, families, aur follow-up pipeline ka central overview.</div>
+        <div style="font-size:14px;opacity:.9;">Central Overview of Donors, Families, and Follow-Up Pipeline.</div>
     </div>
     <div class="hb-actions">
         <a href="{{ route('contacts.create') }}" class="hb-btn-mint" style="width:auto;margin:0;text-decoration:none;">+ New Contact</a>
@@ -64,7 +64,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="3" style="color:var(--text-muted);">Abhi koi contact mojood nahi hai.</td>
+                            <td colspan="3" style="color:var(--text-muted);">No contacts are available at the moment.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -80,7 +80,7 @@
                 <strong>{{ $count }}</strong>
             </div>
         @empty
-            <div style="color:var(--text-muted);font-size:14px;">Stage data abhi available nahi hai.</div>
+            <div style="color:var(--text-muted);font-size:14px;">Stage data is not available yet..</div>
         @endforelse
     </div>
 </div>
