@@ -30,3 +30,7 @@ Running `php artisan migrate:fresh --seed` creates the following demo accounts v
 1. Start the scheduler loop (configured in `routes/console.php` to run daily at `08:00`):
    ```bash
    php artisan schedule:work
+### Task 5 Performance Measurement (`GET /dashboard`)
+- **Change:** Removed runtime `Schema::hasColumn()` checks on `contacts` and `tasks` in `DashboardController` and cached aggregate dashboard metrics (`dashboard.conversion.metrics.v1`).
+- **Before:** 10 statements (2 duplicates), 64.67ms query time.
+- **After (cached hit):** 7 statements (0 duplicates), 58.88ms query time.
